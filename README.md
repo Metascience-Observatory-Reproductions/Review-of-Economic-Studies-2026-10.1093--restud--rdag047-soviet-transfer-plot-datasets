@@ -146,16 +146,7 @@ NumPy (seed 18).
 
 ## Finding
 
-In Stata the recipe is (a reconstruction; the package has no such code):
-
-```stata
-gen float coef = runiform(-.015, .018)
-gen float se   = runiform(.01, .02)
-gen float ci_lower = coef - 1.96 * se
-gen float ci_upper = coef + 1.96 * se
-```
-
-`generate.do` (below, without its header) gives every value's stream position; it needs no data file. **Written without Stata; not run.** `generate.py` is the tested equivalent.
+In Stata (a reconstruction; the package has no such code). This is `generate.do` without its header; it needs no data file. **Written without Stata; not run.** `generate.py` below is the tested equivalent.
 
 ```stata
 clear
@@ -375,25 +366,19 @@ whisker's caps and marker of the matching colour. One pixel is about 0.0007 (Fig
 
 ## Figures A.5 and A.6 compared with the robustness datasets
 
-`compare_a5_a6.py` measures the centre of the 45 dark-blue robustness markers in each of eight
-appendix panels, using the panel's own axis. One pixel is about 0.0005; the tolerance is 0.001; the
-file's shifts from the baseline are 0.002 to 0.008 in size.
+`compare_a5_a6.py` measures the 45 dark-blue robustness markers in each of eight appendix panels.
+One pixel is about 0.0005; the file's shifts from the baseline are 0.002 to 0.008 in size.
 
-| figure, image on the page | legend | group | file | markers within 0.001 of the file | largest difference | within 0.001 of the baseline |
-|---|---|---|---|---|---|---|
-| Fig. A.5, image 1 | Excluding Pre-1953 Agreements | physical capital | `FigureA5_pre1953_log_output` | 45 of 45 | 0.00029 | 0 of 45 |
-| Fig. A.5, image 2 | Excluding Pre-1953 Agreements | know-how | `FigureA5_pre1953_log_output` | 45 of 45 | 0.00028 | 0 of 45 |
-| Fig. A.5, image 5 | Same Performance Indicators | physical capital | `FigureA5_indicators_log_output` | 45 of 45 | 0.00032 | 0 of 45 |
-| Fig. A.5, image 6 | Same Performance Indicators | know-how | `FigureA5_indicators_log_output` | 45 of 45 | 0.00031 | 0 of 45 |
-| Fig. A.6, image 1 | Excluding Pre-1953 Agreements | physical capital | `FigureA6_pre1953_log_tfpq` | 45 of 45 | 0.00016 | 0 of 45 |
-| Fig. A.6, image 2 | Excluding Pre-1953 Agreements | know-how | `FigureA6_pre1953_log_tfpq` | 45 of 45 | 0.00032 | 0 of 45 |
-| Fig. A.6, image 5 | Same Performance Indicators | physical capital | `FigureA6_indicators_log_tfpq` | 45 of 45 | 0.00019 | 0 of 45 |
-| Fig. A.6, image 6 | Same Performance Indicators | know-how | `FigureA6_indicators_log_tfpq` | 45 of 45 | 0.00023 | 0 of 45 |
+| panels (physical capital and know-how) | file | markers within 0.001 of the file | largest difference | within 0.001 of the baseline |
+|---|---|---|---|---|
+| Fig. A.5, Excluding Pre-1953 Agreements | `FigureA5_pre1953_log_output` | 90 of 90 | 0.00029 | 0 |
+| Fig. A.5, Same Performance Indicators | `FigureA5_indicators_log_output` | 90 of 90 | 0.00032 | 0 |
+| Fig. A.6, Excluding Pre-1953 Agreements | `FigureA6_pre1953_log_tfpq` | 90 of 90 | 0.00032 | 0 |
+| Fig. A.6, Same Performance Indicators | `FigureA6_indicators_log_tfpq` | 90 of 90 | 0.00023 | 0 |
 
-- All 360 markers lie within 0.0004 of the robustness file and none within 0.001 of the baseline:
-  the published panels plot the shifted values.
-- Panels are identified by legend. On both pages the first two images carry the legend "Excluding
-  Pre-1953 Agreements", while the caption lists "Same Indicators" first.
+- The published panels plot the shifted values, not the baseline.
+- Panels are identified by legend; on both pages the caption lists "Same Indicators" first, but the
+  first two images carry the legend "Excluding Pre-1953 Agreements".
 - Interval ends, the "Excluding Manchuria" panels and Figure C.2 are not compared.
 
 ## Figure overlays
