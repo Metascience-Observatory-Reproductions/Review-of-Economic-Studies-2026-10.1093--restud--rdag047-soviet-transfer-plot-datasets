@@ -54,9 +54,8 @@ Findings discussed in this README file are presented for informational purposes 
    ```
    pip install -r requirements.txt
    ```
-   The replay needs only NumPy. It uses no Stata: `replay.py` contains Stata's generator, the 64-bit
-   Mersenne Twister (MT19937-64), in plain Python, and first checks it against the two values the
-   Stata manual prints for seed 123456789 ([R] set seed).
+   The replay needs only NumPy and no Stata: `replay.py` contains Stata's generator (MT19937-64)
+   in plain Python.
 4. **Run the replay.**
    ```
    python replay.py
@@ -150,7 +149,7 @@ NumPy (seed 18).
 
 **The reconstruction was done in Python, not in Stata.** Every match reported here comes from a
 Python copy of Stata's generator (`replay.py`, `generate.py`), checked against the two values the
-Stata manual prints for seed 123456789. The Stata code below (`generate.do`) is a translation of that
+Stata manual prints for seed 123456789 ([R] set seed). The Stata code below (`generate.do`) is a translation of that
 Python program, **written without Stata and not run**. The package has no such code.
 
 ```stata
