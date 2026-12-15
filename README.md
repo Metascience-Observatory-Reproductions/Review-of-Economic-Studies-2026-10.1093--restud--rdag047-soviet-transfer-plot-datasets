@@ -146,16 +146,74 @@ NumPy (seed 18).
 
 ## Finding
 
-In Stata these lines give the same numbers (a reconstruction; the package has no such code):
+In Stata the recipe is (a reconstruction; the package has no such code):
 
 ```stata
-* fresh Stata 14+ session (seed 123456789); for each of ten outcomes and each of kh, pc,
-* years -5 to 20 (one draw also taken for the omitted year -1)
 gen float coef = runiform(-.015, .018)
 gen float se   = runiform(.01, .02)
 gen float ci_lower = coef - 1.96 * se
 gen float ci_upper = coef + 1.96 * se
-* robustness files: baseline coefficient -/+ runiform(lo, hi), years -5 to 40
+```
+
+`generate.do` (below, without its header) gives every value's stream position; it needs no data file. **Written without Stata; not run.** `generate.py` is the tested equivalent.
+
+```stata
+clear
+set seed 123456789                           // the seed Stata has at launch
+set obs 6000
+generate double u = runiform()
+generate long draw = _n - 1                  // draws numbered from 0
+tempfile stream
+save `stream'
+
+* ---- Figure3.dta and FigureA2.dta: 10 outcome slots x 2 groups x years -5 to 20
+* slot 0 kpi_profit_retention   1 input_share      2 kpi_profits = output_quota   3 indep_input
+*      4 kpi_quality = indep_output   5 kpi_cost   6 kpi_wage   7 kpi_newproduct
+*      8 loans_transfers        9 dist_infrastructure
+clear
+set obs 520
+generate byte slot = floor((_n - 1) / 52)
+generate byte kh   = mod(floor((_n - 1) / 26), 2) == 0
+generate int  tau  = mod(_n - 1, 26) - 5
+generate long draw = cond(kh, 2432, 5120) + 32 * slot + tau + 5
+merge m:1 draw using `stream', keep(match) nogenerate
+generate float coef = -.015 + .033 * u                          // runiform(-.015, .018)
+drop u draw
+* standard errors: 35 draws per group, in year order -4, -3, -2, -5, 0, 1, ..., 20
+generate long draw = 3969 + 70 * slot + cond(kh, 0, 35) + cond(tau == -5, 3, tau + 4)
+merge m:1 draw using `stream', keep(match) nogenerate
+generate float se = .01 + .01 * u                               // runiform(.01, .02)
+generate float ci_lower = coef - 1.96 * se
+generate float ci_upper = coef + 1.96 * se
+drop if tau == -1    // omitted year
+drop u draw
+
+* ---- robustness and IV files: baseline coefficient + sgn * runiform(lo, hi), years -5 to 40
+clear
+input str36 file str2 grp long start int sgn double(lo hi)
+"FigureA5_pre1953_log_output.dta"    "pc"    0 -1 .002 .005
+"FigureA5_pre1953_log_output.dta"    "kh"   49 -1 .002 .005
+"FigureA6_pre1953_log_tfpq.dta"      "pc"   98 -1 .002 .005
+"FigureA6_pre1953_log_tfpq.dta"      "kh"  147 -1 .002 .005
+"FigureA5_indicators_log_output.dta" "pc" 1225  1 .003 .006
+"FigureA5_indicators_log_output.dta" "kh" 1274  1 .003 .007
+"FigureA6_indicators_log_tfpq.dta"   "pc" 1617  1 .003 .006
+"FigureA6_indicators_log_tfpq.dta"   "kh" 1666  1 .004 .008
+"FigureC2_log_output.dta"            "kh" 4636  1 .005 .015
+"FigureC2_log_output.dta"            "pc" 4734  1 .005 .015
+end
+expand 46
+bysort file grp: generate int tau = _n - 6
+generate long draw = start + tau + 5
+merge m:1 draw using `stream', keep(match) nogenerate
+generate double coef_shift = sgn * (lo + (hi - lo) * u)
+drop u draw
+* FigureC2 only: se = baseline se + runiform(.004, .009)
+generate long draw = cond(grp == "kh", 4881, 4930) + tau + 5 if file == "FigureC2_log_output.dta"
+merge m:1 draw using `stream', keep(master match) nogenerate
+generate double se_shift = .004 + .005 * u if file == "FigureC2_log_output.dta"
+drop if tau == -1
+drop u draw start sgn lo hi
 ```
 
 The same random numbers in plain Python (`generate.py`, the complete program; standard library
@@ -315,6 +373,29 @@ whisker's caps and marker of the matching colour. One pixel is about 0.0007 (Fig
   overlays they sit on the published marks.
 - Fig. 2 A and Fig. A.2 B, and Fig. 2 B and Fig. A.2 D, plot identical values.
 
+## Figures A.5 and A.6 compared with the robustness datasets
+
+`compare_a5_a6.py` measures the centre of the 45 dark-blue robustness markers in each of eight
+appendix panels, using the panel's own axis. One pixel is about 0.0005; the tolerance is 0.001; the
+file's shifts from the baseline are 0.002 to 0.008 in size.
+
+| figure, image on the page | legend | group | file | markers within 0.001 of the file | largest difference | within 0.001 of the baseline |
+|---|---|---|---|---|---|---|
+| Fig. A.5, image 1 | Excluding Pre-1953 Agreements | physical capital | `FigureA5_pre1953_log_output` | 45 of 45 | 0.00029 | 0 of 45 |
+| Fig. A.5, image 2 | Excluding Pre-1953 Agreements | know-how | `FigureA5_pre1953_log_output` | 45 of 45 | 0.00028 | 0 of 45 |
+| Fig. A.5, image 5 | Same Performance Indicators | physical capital | `FigureA5_indicators_log_output` | 45 of 45 | 0.00032 | 0 of 45 |
+| Fig. A.5, image 6 | Same Performance Indicators | know-how | `FigureA5_indicators_log_output` | 45 of 45 | 0.00031 | 0 of 45 |
+| Fig. A.6, image 1 | Excluding Pre-1953 Agreements | physical capital | `FigureA6_pre1953_log_tfpq` | 45 of 45 | 0.00016 | 0 of 45 |
+| Fig. A.6, image 2 | Excluding Pre-1953 Agreements | know-how | `FigureA6_pre1953_log_tfpq` | 45 of 45 | 0.00032 | 0 of 45 |
+| Fig. A.6, image 5 | Same Performance Indicators | physical capital | `FigureA6_indicators_log_tfpq` | 45 of 45 | 0.00019 | 0 of 45 |
+| Fig. A.6, image 6 | Same Performance Indicators | know-how | `FigureA6_indicators_log_tfpq` | 45 of 45 | 0.00023 | 0 of 45 |
+
+- All 360 markers lie within 0.0004 of the robustness file and none within 0.001 of the baseline:
+  the published panels plot the shifted values.
+- Panels are identified by legend. On both pages the first two images carry the legend "Excluding
+  Pre-1953 Agreements", while the caption lists "Same Indicators" first.
+- Interval ends, the "Excluding Manchuria" panels and Figure C.2 are not compared.
+
 ## Figure overlays
 
 Left: the panel as published. Right: the file's values drawn on it, a red ring at each coefficient
@@ -366,7 +447,7 @@ Fig. A.2 of Giorcelli et al. 2026 (CC BY 4.0), with the FigureA2.dta values draw
   for the package; the synthetic do-files we read save other files (`pre_trend_data.dta`,
   `piece_*.dta`), and stand-ins would not explain why the published figures show the same values.
 - **Robustness files.** The shifted files could be approximations built from the baseline for the
-  package. The published Figures A.5, A.6 and C.2 have not been compared here.
+  package. The published Figures A.5 and A.6 plot these datasets' values (see above); Figure C.2 has not been compared here.
 
 ## Not explained
 
@@ -386,8 +467,8 @@ Fig. A.2 of Giorcelli et al. 2026 (CC BY 4.0), with the FigureA2.dta values draw
 
 ## Open checks
 
-- Run `replay.do` in Stata 14 or later.
-- Compare the published Figures A.5, A.6 and C.2 with their datasets.
+- Run `replay.do` and `generate.do` in Stata 14 or later.
+- Compare the published Figure C.2 with its dataset.
 - Ask the authors how the plot datasets of Figures 2, A.2, A.5, A.6 and C.2 were made, whether the
   published figures were drawn from them, and where the bootstrap estimates are.
 
@@ -446,11 +527,14 @@ Fig. A.2 of Giorcelli et al. 2026 (CC BY 4.0), with the FigureA2.dta values draw
 | `make_data.py` | writes `plot_values.csv` from the package (pandas) |
 | `replay.py` | regenerates every tested cell and writes `compare.csv` (NumPy) |
 | `generate.py` | the program under *Finding* (standard library only) |
-| `replay.do` | Figure3/FigureA2 in Stata 14+; written without Stata, not run |
+| `replay.do` | Figure3/FigureA2 in Stata 14+, compared with the package; written without Stata, not run |
+| `generate.do` | the Stata program under *Finding*; written without Stata, not run |
 | `checks.py` | supporting observations 1–4 |
 | `compare.csv` | written by `replay.py`: published, generated and diff for each cell |
 | `make_overlays.py` | reads the article and appendix PDFs from `sources/`, writes `figure_comparison.csv` and `overlays/` |
 | `figure_comparison.csv` | per-panel agreement of Fig. 2 and Fig. A.2 with the files |
+| `compare_a5_a6.py` | reads the appendix PDF from `sources/`, writes `figure_comparison_a5_a6.csv` |
+| `figure_comparison_a5_a6.csv` | per-panel agreement of Fig. A.5 and Fig. A.6 with the robustness files |
 | `overlays/` | six of the 12 compared panels, published and with the file's values on top |
 | `requirements.txt` | numpy; pandas, pymupdf and matplotlib for the helper scripts |
 | `sources/` | the article and appendix PDFs, not committed |
@@ -464,6 +548,7 @@ python checks.py
 python generate.py
 python make_data.py <unzipped package folder>
 python make_overlays.py
+python compare_a5_a6.py
 ```
 
 **Funding stated** (Acknowledgments). "Li thanks the National Natural Science Foundation of China (Project No. 72342020) for financial support."
