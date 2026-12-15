@@ -8,6 +8,8 @@
   a freshly launched session (seed 123456789): every coefficient is `runiform(-.015, .018)` and
   every 95% interval is the coefficient ± 1.96 × `runiform(.01, .02)`. **1,800 of 1,800 cells**
   (600 coefficients, 1,200 interval ends) are identical to the stored values.
+- The reconstruction is in Python (a copy of Stata's generator). The Stata code given is a
+  translation that has not been run in Stata.
 - Five robustness and IV datasets (appendix Figures A.5, A.6 and C.2) equal the baseline event-study
   coefficients plus or minus a `runiform()` draw from the same stream: **630 of 630 cells** within
   1 × 10⁻⁷.
@@ -146,7 +148,10 @@ NumPy (seed 18).
 
 ## Finding
 
-In Stata (a reconstruction; the package has no such code). This is `generate.do` without its header; it needs no data file. **Written without Stata; not run.** `generate.py` below is the tested equivalent.
+**The reconstruction was done in Python, not in Stata.** Every match reported here comes from a
+Python copy of Stata's generator (`replay.py`, `generate.py`), checked against the two values the
+Stata manual prints for seed 123456789. The Stata code below (`generate.do`) is a translation of that
+Python program, **written without Stata and not run**. The package has no such code.
 
 ```stata
 clear
@@ -207,8 +212,7 @@ drop if tau == -1
 drop u draw start sgn lo hi
 ```
 
-The same random numbers in plain Python (`generate.py`, the complete program; standard library
-only). It writes the coefficients and intervals of both files and the shifts of the robustness files:
+The tested Python program (`generate.py`, complete; standard library only):
 
 ```python
 # Stata's runiform() from a freshly launched Stata 14+ session (seed 123456789), in plain Python.
