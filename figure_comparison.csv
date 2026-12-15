@@ -1,0 +1,13 @@
+figure,panel,title,file,depvar,coefficients,coef_within_tol,ci_ends,ci_ends_within_tol,max_abs_diff_coef,max_abs_diff_ci,reproduced_cells,tolerance
+Fig. 2,A,Profits,Figure3.dta,kpi_profits,50,49,100,98,0.0013,0.0259,150,0.002
+Fig. 2,B,Product Quality,Figure3.dta,kpi_quality,50,49,100,98,0.0013,0.0224,150,0.002
+Fig. 2,C,Cost Reduction,Figure3.dta,kpi_cost,50,49,100,98,0.0013,0.0271,150,0.002
+Fig. 2,D,Total Wage Bill,Figure3.dta,kpi_wage,50,49,100,97,0.0016,0.0005,150,0.002
+Fig. 2,E,New Products,Figure3.dta,kpi_newproduct,50,49,100,97,0.0019,0.0294,150,0.002
+Fig. 2,F,Share Profit Retention,Figure3.dta,kpi_profit_retention,50,48,100,97,0.0021,0.0216,150,0.002
+Fig. A.2,A,Input Share,FigureA2.dta,input_share,50,49,100,98,0.0013,0.0374,150,0.002
+Fig. A.2,B,Output Quotas,FigureA2.dta,output_quota,50,49,100,98,0.0011,0.0001,150,0.002
+Fig. A.2,C,Share Independent Inputs Purchase,FigureA2.dta,indep_input,50,49,100,98,0.0013,0.0333,150,0.002
+Fig. A.2,D,Share Independent Output Selling,FigureA2.dta,indep_output,50,49,100,98,0.0013,0.0001,150,0.002
+Fig. A.2,E,Loans and Transfers,FigureA2.dta,loans_transfers,50,49,100,98,0.0014,0.0380,150,0.002
+Fig. A.2,F,Distance Roads/Railroads,FigureA2.dta,dist_infrastructure,50,49,100,98,0.0014,0.0280,150,0.002

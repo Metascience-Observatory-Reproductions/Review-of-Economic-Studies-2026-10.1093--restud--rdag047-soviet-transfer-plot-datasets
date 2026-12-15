@@ -1,0 +1,4 @@
+numpy
+pandas      # only for make_data.py (reading the package's .dta files)
+pymupdf     # only for make_overlays.py
+matplotlib  # only for make_overlays.py
